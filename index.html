@@ -59,6 +59,7 @@
         "@type": "Person",
         "@id": "https://www.gxrprime.web.id/#giska",
         "name": "M Giska Ramadhan",
+        "url": "https://www.gxrprime.my.id",
         "jobTitle": "Founder & AI Engineer",
         "affiliation": { "@type": "Organization", "name": "GXR Prime AI" }
       },
@@ -76,7 +77,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="https://i.supaimg.com/a3ae0df3-e811-4431-9ebd-7da3eb10d395/b9098427-9f25-435e-bc02-9dec4324b1aa.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Orbitron:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Orbitron:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
   <style>
@@ -517,7 +518,7 @@
     }
 
     /* ============================================================
-       6. BALON PESAN, TABEL RESPONSIF & ANIMASI MENGETIK
+       6. BALON PESAN, JUDUL/SUBJUDUL, TABEL & ANIMASI MENGETIK
        ============================================================ */
     .msg {
       display: flex;
@@ -625,21 +626,50 @@
       border-radius: 14px;
     }
     .ai-text > * + *,
-    .raw > * + * { margin-top: 0.7em; }
+    .raw > * + * { margin-top: 0.72em; }
     .ai-text h1, .ai-text h2, .ai-text h3, .ai-text h4 {
       color: var(--text);
       font-weight: 700;
-      line-height: 1.35;
-      margin-top: 1em;
+      line-height: 1.32;
+      margin-top: 1.05em;
+      overflow-wrap: anywhere;
     }
-    .ai-text h1 { font-size: 1.22rem; }
-    .ai-text h2 { font-size: 1.1rem; }
-    .ai-text h3 { font-size: 1.01rem; }
+    .ai-text > h1:first-child,
+    .ai-text > h2:first-child,
+    .ai-text > h3:first-child { margin-top: 0.1em; }
+    .ai-text h1 {
+      font-size: 1.42rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+    .ai-text h1.math-h1 {
+      font-size: 1.46rem;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-left: 4px solid var(--ac);
+      background: var(--acl);
+      border-radius: 0 12px 12px 0;
+      margin-top: 0.75em;
+      letter-spacing: -0.01em;
+    }
+    .ai-text h1 strong,
+    .ai-text h1 b { font-weight: 800; }
+    .ai-text h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--bd2);
+    }
+    .ai-text h3 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ac);
+    }
     .ai-text h4 { font-size: 0.95rem; }
     .ai-text b, .ai-text strong { color: var(--text); font-weight: 700; }
     .ai-text a { color: var(--ac); text-underline-offset: 3px; }
     .ai-text ul, .ai-text ol { padding-left: 1.35em; }
-    .ai-text li + li { margin-top: 0.3em; }
+    .ai-text li + li { margin-top: 0.32em; }
     .ai-text code {
       font: 0.86em 'JetBrains Mono', monospace;
       background: var(--bg3);
@@ -802,7 +832,6 @@
       animation: breathe 2.2s var(--ease-sine) infinite;
     }
     .ai-loading-logo .hex {
-      background: linear-gradient(135deg, #38bdf8, #3b82f6, #8b5cf6, #ec4899, #f59e0b, #10b981);
       background: conic-gradient(from 0deg, #38bdf8, #3b82f6, #8b5cf6, #ec4899, #f59e0b, #10b981, #38bdf8);
       animation: spin 1.6s linear infinite;
     }
@@ -897,7 +926,8 @@
       box-shadow: var(--shadow);
       transition: border-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out), background-color 0.35s var(--ease-out);
     }
-    .box:focus-within {
+    .box:focus-within,
+    .box.drag {
       border-color: var(--ac);
       box-shadow: 0 0 0 3px var(--acl), var(--shadow);
     }
@@ -1038,6 +1068,14 @@
     }
     .dn { font-weight: 700; font-size: 0.92rem; }
     .dr { font-size: 0.76rem; color: var(--text2); line-height: 1.4; }
+    .founder-link {
+      display: inline-block;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+      color: var(--ac);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
 
     .b1, .b2 {
       padding: 12px 18px;
@@ -1336,7 +1374,7 @@
   <!-- SEO CONTENT TERSEMBUNYI -->
   <div hidden aria-hidden="true" style="display:none;visibility:hidden;height:0;width:0;overflow:hidden;position:absolute;left:-9999px">
     <h1>GXR Prime AI — Asisten AI Berbahasa Indonesia</h1>
-    <p>GXR Prime AI hadir dengan mode Provus 4 dan Provus 9, karya M Giska Ramadhan dan Rizki Dimas O.</p>
+    <p>GXR Prime AI hadir dengan mode Provus 4 dan Provus 9, karya M Giska Ramadhan (www.gxrprime.my.id) dan Rizki Dimas O.</p>
   </div>
 
   <!-- ===== SPLASH SCREEN ===== -->
@@ -1353,7 +1391,7 @@
       <div class="logo"><div class="hex"></div><div class="hx"><span>GXR</span></div></div>
       <div class="ttl">
         <h1><b>GXR Prime AI</b><i class="dot" id="statusDot"></i></h1>
-        <p id="statusText">Provus V9</p>
+        <p id="statusText">Provus 4 · Siap</p>
       </div>
       <div class="acts">
         <button class="ib" id="nc" title="Obrolan baru" aria-label="Obrolan baru">
@@ -1372,7 +1410,7 @@
     <nav class="modes" aria-label="Pilih Mode AI">
       <div class="seg" role="tablist" id="modeSeg">
         <span class="seg-pill" id="modePill" aria-hidden="true"></span>
-        <button type="button" class="chip active" data-mode="flash" aria-pressed="true" title="Cepat dan ringkas">
+        <button type="button" class="chip active" data-mode="flash" aria-pressed="true" title="Cepat dan akurat">
           <svg class="ic" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg>
           Provus 4
         </button>
@@ -1394,7 +1432,7 @@
     </main>
 
     <div class="comp">
-      <div class="box">
+      <div class="box" id="compBox">
         <div class="prev" id="prev"></div>
         <div class="row">
           <button class="ib" id="att" title="Lampirkan file teks atau kode" aria-label="Lampirkan file teks atau kode">
@@ -1440,6 +1478,7 @@
           <div class="dr">Co-Founder · Fullstack Dev</div>
         </div>
       </div>
+      <a class="founder-link" href="https://www.gxrprime.my.id" target="_blank" rel="noopener noreferrer">Kunjungi Profil Founder: www.gxrprime.my.id</a>
       <button class="b2 full" id="aboutClose">Tutup</button>
     </div>
   </div>
@@ -1569,6 +1608,7 @@
     let captchaToken = null;
     let chatWidgetId = null;
     let pendingPrompt = null;
+    let pendingRawInput = '';
     let displayName = '';
 
     const chat = $('chat');
@@ -1579,6 +1619,7 @@
     const inp = $('inp');
     const sendBtn = $('send');
     const fi = $('fi');
+    const compBox = $('compBox');
     const chips = document.querySelectorAll('.chip');
     const coarse = matchMedia('(pointer:coarse)').matches;
     const vv = window.visualViewport;
@@ -1644,10 +1685,12 @@
     };
 
     // ------------------------------------------------------------
-    // 5. RENDER MARKDOWN (DENGAN TABEL RAPI) & SANITASI HTML
+    // 5. RENDER MARKDOWN, H1 TEBAL HASIL MATEMATIKA & SANITASI HTML
     // ------------------------------------------------------------
     const FENCE_BLOCK_RX = new RegExp(FENCE + '([a-zA-Z0-9_+-]*)[ \\t]*\\n?([\\s\\S]*?)' + FENCE, 'g');
     const FENCE_PROBE_RX = new RegExp(FENCE + '[\\s\\S]*?' + FENCE, 'g');
+    const MATH_ANSWER_LINE_RX = /^(?:\*\*)?\s*(?:Jawaban(?:\s+Akhir)?|Hasil(?:\s+Akhir)?)\s*:\s*\*{0,2}\s*(.+?)\s*(?:\*\*)?$/i;
+    const MATH_CONTEXT_RX = /(?:=|\d|\b(?:lim|sin|cos|tan|log|ln|sqrt|kpk|fpb|det|x₁|x₂)\b|[√×÷²³π∞/])/i;
 
     function isSepRow(line) {
       const s = String(line || '').trim();
@@ -1680,13 +1723,11 @@
     }
 
     function renderTableHtml(tableLines, inlineFn) {
-      let hasSep = false;
       let aligns = [];
       const dataRows = [];
 
       for (let i = 0; i < tableLines.length; i++) {
         if (i === 1 && isSepRow(tableLines[i])) {
-          hasSep = true;
           aligns = parseAligns(tableLines[i]);
           continue;
         }
@@ -1727,9 +1768,10 @@
       return html;
     }
 
-    function md(src) {
+    function md(src, opts) {
       const keep = [];
       const hold = h => '\u0000' + (keep.push(h) - 1) + '\u0000';
+      const isMathContext = !!(opts && opts.isMath);
 
       let t = esc(String(src || '').replace(/\u0000/g, '').replace(/\r\n?/g, '\n'));
       t = t.replace(FENCE_BLOCK_RX, (_, lang, code) => {
@@ -1745,7 +1787,7 @@
 
       const inline = s => s
         .replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>')
-        .replace(/(^|[^*\w])\*([^*\s][^*\n]*?)\*(?![*\w])/g, '$1<em>$2</em>')
+        .replace(/(^|[^*\w\d)])\*([^*\s][^*\n]*?)\*(?![*\w\d(])/g, '$1<em>$2</em>')
         .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 
       const lines = t.split('\n');
@@ -1785,7 +1827,21 @@
           i--;
           out += renderTableHtml(tLines, inline);
         } else if ((m = ln.match(/^(#{1,4})\s+(.+)$/))) {
-          flushPara(); flushList(); out += '<h' + m[1].length + '>' + inline(m[2]) + '</h' + m[1].length + '>';
+          flushPara(); flushList();
+          const lvl = m[1].length;
+          const body = m[2].trim();
+          if (lvl === 1) {
+            const cleanBody = body.replace(/^\*\*|\*\*$/g, '');
+            const isMathAns = MATH_ANSWER_LINE_RX.test(cleanBody) || (isMathContext && MATH_CONTEXT_RX.test(cleanBody));
+            out += '<h1' + (isMathAns ? ' class="math-h1"' : '') + '><strong>' + inline(cleanBody) + '</strong></h1>';
+          } else {
+            out += '<h' + lvl + '>' + inline(body) + '</h' + lvl + '>';
+          }
+        } else if ((m = ln.trim().match(MATH_ANSWER_LINE_RX)) && (isMathContext || MATH_CONTEXT_RX.test(m[1]))) {
+          // Promosikan baris hasil matematika ("Jawaban: ...", "Hasil Akhir: ...") menjadi H1 tebal
+          flushPara(); flushList();
+          const cleanLine = ln.trim().replace(/\*\*/g, '');
+          out += '<h1 class="math-h1"><strong>' + inline(cleanLine) + '</strong></h1>';
         } else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(ln)) {
           flushPara(); flushList(); out += '<hr>';
         } else if ((m = ln.match(/^\s*([-*+]|\d+[.)])\s+(.+)$/))) {
@@ -1837,7 +1893,6 @@
         });
       })(doc.body);
 
-      // Bungkus setiap <table> dengan .table-wrap supaya responsif
       doc.body.querySelectorAll('table').forEach(tbl => {
         if (!tbl.parentElement || !tbl.parentElement.classList.contains('table-wrap')) {
           const wrap = doc.createElement('div');
@@ -1851,10 +1906,14 @@
     }
 
     const HTML_RE = /<(p|br|h[1-4]|ul|ol|li|b|strong|i|em|u|code|pre|blockquote|div|span|a|table|tr|td|th|hr)(\s[^>]*)?\/?>/i;
-    function renderMessage(t) {
+    function renderMessage(t, meta) {
       const text = String(t || '');
       const probe = text.replace(FENCE_PROBE_RX, '').replace(/`[^`\n]*`/g, '');
-      return HTML_RE.test(probe) ? '<div class="raw">' + cleanHtml(text) + '</div>' : md(text);
+      const isMath = !!(
+        (meta && (meta.mathVerified > 0 || (Array.isArray(meta.topics) && meta.topics.includes('matematika')))) ||
+        /\b(?:Jawaban(?:\s+Akhir)?|Penyelesaian|Diketahui|Limit|Turunan|Integral)\b/i.test(text)
+      );
+      return HTML_RE.test(probe) ? '<div class="raw">' + cleanHtml(text) + '</div>' : md(text, { isMath });
     }
 
     // ------------------------------------------------------------
@@ -1899,14 +1958,14 @@
       const row = document.createElement('div');
       row.className = 'msg ai';
       const tags = (!isErr && meta)
-        ? '<span class="mtag">' + modeLabel(meta.mode) + '</span>' +
+        ? '<span class="mtag">' + esc(modeLabel(meta.mode)) + '</span>' +
           (meta.mathVerified > 0 ? '<span class="mtag ok">✓ Terverifikasi</span>' : '')
         : '';
 
       row.innerHTML =
         '<div class="av"><span>AI</span></div>' +
         '<div class="mb">' +
-          '<div class="ai-text' + (isErr ? ' err' : '') + '">' + (isErr ? esc(text) : renderMessage(text)) + '</div>' +
+          '<div class="ai-text' + (isErr ? ' err' : '') + '">' + (isErr ? esc(text) : renderMessage(text, meta)) + '</div>' +
           '<div class="mf"><span>' + now() + '</span>' + tags + (isErr ? '' : '<button class="cp copy-msg" type="button">Salin</button>') + '</div>' +
         '</div>';
 
@@ -1920,7 +1979,8 @@
       }
       row.querySelectorAll('.code-cp').forEach(btn => {
         btn.addEventListener('click', () => {
-          const codeEl = btn.closest('.code-wrap').querySelector('pre code');
+          const wrap = btn.closest('.code-wrap');
+          const codeEl = wrap ? wrap.querySelector('pre code') : null;
           if (codeEl) copyText(codeEl.innerText, btn, 'Salin', 'Tersalin');
         });
       });
@@ -2034,7 +2094,7 @@
     async function askAI(prompt, capToken) {
       stopped = false;
       ctrl = new AbortController();
-      const timeout = setTimeout(() => ctrl.abort(), 35000);
+      const timeout = setTimeout(() => ctrl.abort(), 55000);
       try {
         const body = {
           message: prompt,
@@ -2067,7 +2127,8 @@
         const reply = (data.reply || '').trim() || 'Maaf, tidak ada respons.';
         const meta = {
           mode: data.mode || mode,
-          mathVerified: (data.meta && data.meta.mathVerified) || 0
+          mathVerified: (data.meta && data.meta.mathVerified) || 0,
+          topics: (data.meta && Array.isArray(data.meta.topics)) ? data.meta.topics : []
         };
         convo.push({ role: 'user', content: prompt, meta: null }, { role: 'assistant', content: reply, meta });
         while (convo.length > 24) convo.shift();
@@ -2107,8 +2168,9 @@
       return combined.length > MAX_CHARS ? combined.slice(0, MAX_CHARS) : combined;
     }
 
-    function openChatCaptcha(promptToRetry) {
+    function openChatCaptcha(promptToRetry, rawInput) {
       pendingPrompt = promptToRetry;
+      pendingRawInput = rawInput || '';
       const wrap = $('chatCaptchaWrap');
       try {
         if (window.grecaptcha && window.grecaptcha.render) {
@@ -2118,8 +2180,10 @@
               callback: token => {
                 $('captchaModal').classList.remove('show');
                 const p = pendingPrompt;
+                const r = pendingRawInput;
                 pendingPrompt = null;
-                if (p) executeSend(p, token, true);
+                pendingRawInput = '';
+                if (p) executeSend(p, token, true, r);
               }
             });
           } else {
@@ -2134,6 +2198,16 @@
         return;
       }
       $('captchaModal').classList.add('show');
+    }
+
+    function cancelChatCaptcha() {
+      $('captchaModal').classList.remove('show');
+      if (!inp.value && pendingRawInput) {
+        inp.value = pendingRawInput;
+        autosize();
+      }
+      pendingPrompt = null;
+      pendingRawInput = '';
     }
 
     async function send() {
@@ -2167,7 +2241,7 @@
 
       if (res.captchaError) {
         setBusy(false);
-        openChatCaptcha(fullMessage);
+        openChatCaptcha(fullMessage, rawInput);
         return;
       }
 
@@ -2216,6 +2290,7 @@
         c.setAttribute('aria-pressed', String(active));
       });
       updateModePill(animate);
+      updateOnlineStatus();
     }
 
     function setTheme(t, save) {
@@ -2476,7 +2551,7 @@
     function updateOnlineStatus() {
       const on = navigator.onLine;
       $('statusDot').classList.toggle('offline', !on);
-      $('statusText').textContent = on ? 'Provus V9' : 'Offline — AI tidak tersedia';
+      $('statusText').textContent = on ? (modeLabel(mode) + ' · Siap') : 'Offline — AI tidak tersedia';
       if (!busy) inp.placeholder = on ? 'Ketik pesan...' : 'Offline — tidak bisa mengirim';
     }
 
@@ -2500,6 +2575,18 @@
         const fs = Array.from((e.clipboardData && e.clipboardData.files) || []);
         if (fs.length) { e.preventDefault(); addFiles(fs); }
       });
+
+      if (compBox) {
+        compBox.addEventListener('dragover', e => { e.preventDefault(); if (!busy) compBox.classList.add('drag'); });
+        compBox.addEventListener('dragleave', () => compBox.classList.remove('drag'));
+        compBox.addEventListener('drop', e => {
+          e.preventDefault();
+          compBox.classList.remove('drag');
+          if (!busy && e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+            addFiles(e.dataTransfer.files);
+          }
+        });
+      }
 
       chips.forEach(c => c.addEventListener('click', () => setMode(c.dataset.mode, true)));
 
@@ -2543,15 +2630,15 @@
       $('rBtn').addEventListener('click', resetPw);
       $('authClose').addEventListener('click', hideAuth);
       $('auth').addEventListener('click', e => { if (e.target === $('auth')) hideAuth(); });
-      $('capClose').addEventListener('click', () => $('captchaModal').classList.remove('show'));
-      $('capCancel').addEventListener('click', () => $('captchaModal').classList.remove('show'));
+      $('capClose').addEventListener('click', cancelChatCaptcha);
+      $('capCancel').addEventListener('click', cancelChatCaptcha);
 
       down.addEventListener('click', () => toBottom());
       chat.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(checkScroll); }, { passive: true });
 
       document.addEventListener('keydown', e => {
         if (e.key !== 'Escape') return;
-        if ($('captchaModal').classList.contains('show')) $('captchaModal').classList.remove('show');
+        if ($('captchaModal').classList.contains('show')) cancelChatCaptcha();
         else if ($('auth').classList.contains('show')) hideAuth();
         else if ($('about').classList.contains('show')) $('about').classList.remove('show');
         else if ($('side').classList.contains('open')) closeHistory();
