@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src https://www.google.com; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src https://www.google.com; object-src 'none'; base-uri 'self'">
   <title>GXR Prime AI</title>
 
   <!-- ===== SEO META ===== -->
-  <meta name="description" content="GXR Prime AI adalah asisten AI berbahasa Indonesia yang cerdas, cepat, dan gratis dengan mode Provus 4 dan Provus 9, verifikasi matematika eksak, riwayat obrolan, serta keamanan berlapis.">
+  <meta name="description" content="GXR Prime AI adalah asisten AI berbahasa Indonesia yang cerdas, cepat, dan gratis dengan mode Provus 4 dan Provus 9, verifikasi matematika eksak, diagram interaktif, riwayat obrolan, serta keamanan berlapis.">
   <meta name="keywords" content="GXR Prime AI, Provus 4, Provus 9, asisten AI Indonesia, chatbot AI gratis">
   <meta name="author" content="M Giska Ramadhan & Rizki Dimas O">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -79,6 +79,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Orbitron:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+  <script id="mermaidScript" src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
 
   <style>
     /* ============================================================
@@ -518,7 +519,7 @@
     }
 
     /* ============================================================
-       6. BALON PESAN, JUDUL/SUBJUDUL, TABEL & ANIMASI MENGETIK
+       6. BALON PESAN, JUDUL/SUBJUDUL, DIAGRAM, TABEL & LOADING
        ============================================================ */
     .msg {
       display: flex;
@@ -679,7 +680,8 @@
       border: 1px solid var(--bd);
     }
 
-    .code-wrap {
+    .code-wrap,
+    .diagram-wrap {
       width: 100%;
       max-width: 100%;
       min-width: 0;
@@ -687,20 +689,29 @@
       border: 1px solid var(--bd2);
       border-radius: 12px;
       overflow: hidden;
-      margin: 0.55em 0;
+      margin: 0.65em 0;
     }
-    .code-head {
+    .code-head,
+    .diagram-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 12px;
+      gap: 8px;
+      padding: 7px 12px;
       background: var(--bg3);
       border-bottom: 1px solid var(--bd);
       font-size: 0.72rem;
       color: var(--text2);
       font-family: 'JetBrains Mono', monospace;
     }
-    .code-cp {
+    .diagram-acts {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .code-cp,
+    .diag-btn {
       padding: 4px 10px;
       border-radius: 6px;
       background: var(--bg2);
@@ -709,9 +720,38 @@
       font: 500 0.7rem 'Plus Jakarta Sans', sans-serif;
       transition: color 0.2s, border-color 0.2s, background-color 0.2s, transform 0.15s;
     }
-    .code-cp:hover { color: var(--ac); border-color: var(--ac); }
-    .code-cp:active { transform: scale(0.94); }
-    .code-cp.ok { background: var(--green); border-color: var(--green); color: #fff; }
+    .code-cp:hover,
+    .diag-btn:hover { color: var(--ac); border-color: var(--ac); }
+    .code-cp:active,
+    .diag-btn:active { transform: scale(0.94); }
+    .code-cp.ok,
+    .diag-btn.ok { background: var(--green); border-color: var(--green); color: #fff; }
+    .diag-btn.active { background: var(--acl); color: var(--ac); border-color: var(--acg); }
+
+    .diagram-render {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 80px;
+      background: var(--bg2);
+    }
+    .diagram-render svg {
+      max-width: 100%;
+      height: auto !important;
+      display: block;
+    }
+    .diagram-loading {
+      font-size: 0.82rem;
+      color: var(--text3);
+      padding: 12px;
+    }
+    .diagram-code {
+      border-top: 0;
+    }
     .ai-text pre {
       width: 100%;
       max-width: 100%;
@@ -1610,6 +1650,7 @@
     let pendingPrompt = null;
     let pendingRawInput = '';
     let displayName = '';
+    let mermaidThemeInitialized = null;
 
     const chat = $('chat');
     const chatInner = $('chatInner');
@@ -1643,6 +1684,10 @@
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[m]));
+
+    const unesc = s => String(s || '').replace(/&(amp|lt|gt|quot|#39);/g, (_, k) => ({
+      amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'"
+    }[k]));
 
     const pad = n => String(n).padStart(2, '0');
     const now = () => { const d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
@@ -1685,7 +1730,197 @@
     };
 
     // ------------------------------------------------------------
-    // 5. RENDER MARKDOWN, H1 TEBAL HASIL MATEMATIKA & SANITASI HTML
+    // 5. MESIN DIAGRAM (MERMAID + SANITIZER SVG AMAN)
+    // ------------------------------------------------------------
+    const ALLOWED_SVG_TAGS = new Set(
+      'svg g path rect circle ellipse line polyline polygon text tspan defs marker lineargradient radialgradient stop title desc pattern clippath mask use'.split(' ')
+    );
+
+    function sanitizeSvg(rawSvg) {
+      const doc = new DOMParser().parseFromString(String(rawSvg || ''), 'image/svg+xml');
+      let svgEl = doc.querySelector('svg');
+      if (!svgEl || doc.querySelector('parsererror')) {
+        const htmlDoc = new DOMParser().parseFromString(String(rawSvg || ''), 'text/html');
+        svgEl = htmlDoc.body.querySelector('svg');
+        if (!svgEl) return null;
+      }
+
+      const cloned = document.importNode(svgEl, true);
+      (function walk(node) {
+        Array.from(node.childNodes).forEach(child => {
+          if (child.nodeType === 3) return;
+          if (child.nodeType !== 1) { child.remove(); return; }
+          const tag = child.tagName.toLowerCase();
+          if (!ALLOWED_SVG_TAGS.has(tag)) { child.remove(); return; }
+          Array.from(child.attributes).forEach(attr => {
+            const name = attr.name.toLowerCase();
+            const val = String(attr.value || '').trim();
+            if (name.startsWith('on')) { child.removeAttribute(attr.name); return; }
+            if ((name === 'href' || name === 'xlink:href') && !val.startsWith('#')) {
+              child.removeAttribute(attr.name);
+              return;
+            }
+            if (/javascript:|expression\s*\(/i.test(val)) {
+              child.removeAttribute(attr.name);
+            }
+          });
+          walk(child);
+        });
+      })(cloned);
+
+      if (!cloned.getAttribute('viewBox')) {
+        const w = parseFloat(cloned.getAttribute('width')) || 420;
+        const h = parseFloat(cloned.getAttribute('height')) || 280;
+        cloned.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      }
+      cloned.removeAttribute('width');
+      cloned.removeAttribute('height');
+      return cloned;
+    }
+
+    function ensureMermaidReady(cb) {
+      if (window.mermaid) {
+        const theme = document.documentElement.dataset.theme === 'light' ? 'default' : 'dark';
+        if (mermaidThemeInitialized !== theme) {
+          window.mermaid.initialize({
+            startOnLoad: false,
+            securityLevel: 'strict',
+            theme,
+            fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif"
+          });
+          mermaidThemeInitialized = theme;
+        }
+        cb(window.mermaid);
+        return;
+      }
+      const sc = $('mermaidScript');
+      if (sc && !sc.dataset.err) {
+        sc.addEventListener('load', () => ensureMermaidReady(cb), { once: true });
+        sc.addEventListener('error', () => { sc.dataset.err = '1'; cb(null); }, { once: true });
+      } else {
+        cb(null);
+      }
+    }
+
+    function downloadSvgElement(svgEl, filename) {
+      if (!svgEl) return;
+      const xml = new XMLSerializer().serializeToString(svgEl);
+      const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename || 'diagram-gxr.svg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function cleanMermaidSyntax(code) {
+      // Rapikan beberapa kesalahan sintaks umum LLM agar lebih tahan gagal
+      return String(code || '')
+        .replace(/^\s*mermaid\s*\n/i, '')
+        .replace(/\u00a0/g, ' ')
+        .trim();
+    }
+
+    function renderDiagramBox(wrap) {
+      const kind = wrap.dataset.kind;
+      const renderBox = wrap.querySelector('.diagram-render');
+      const codeBox = wrap.querySelector('.diagram-code');
+      const codeEl = codeBox ? codeBox.querySelector('pre code') : null;
+      const toggleBtn = wrap.querySelector('.diag-toggle');
+      const dlBtn = wrap.querySelector('.diag-dl');
+      const rawCode = codeEl ? codeEl.textContent : '';
+
+      if (kind === 'svg') {
+        const svgEl = sanitizeSvg(rawCode);
+        if (svgEl) {
+          renderBox.innerHTML = '';
+          renderBox.appendChild(svgEl);
+          if (dlBtn) dlBtn.hidden = false;
+        } else {
+          renderBox.hidden = true;
+          if (codeBox) codeBox.hidden = false;
+          if (toggleBtn) toggleBtn.hidden = true;
+        }
+        return;
+      }
+
+      if (kind === 'mermaid') {
+        ensureMermaidReady(async mermaid => {
+          if (!mermaid) {
+            renderBox.hidden = true;
+            if (codeBox) codeBox.hidden = false;
+            if (toggleBtn) toggleBtn.hidden = true;
+            return;
+          }
+          const renderId = 'mmd_' + uid();
+          try {
+            const cleanCode = cleanMermaidSyntax(rawCode);
+            const res = await mermaid.render(renderId, cleanCode);
+            renderBox.innerHTML = res.svg;
+            if (typeof res.bindFunctions === 'function') res.bindFunctions(renderBox);
+            if (dlBtn) dlBtn.hidden = false;
+          } catch (err) {
+            const stray = document.getElementById('d' + renderId);
+            if (stray) stray.remove();
+            renderBox.hidden = true;
+            if (codeBox) codeBox.hidden = false;
+            if (toggleBtn) {
+              toggleBtn.textContent = 'Diagram (gagal render)';
+              toggleBtn.disabled = true;
+            }
+          }
+        });
+      }
+    }
+
+    function setupDiagramsIn(row) {
+      row.querySelectorAll('.diagram-wrap').forEach(wrap => {
+        const renderBox = wrap.querySelector('.diagram-render');
+        const codeBox = wrap.querySelector('.diagram-code');
+        const codeEl = codeBox ? codeBox.querySelector('pre code') : null;
+        const toggleBtn = wrap.querySelector('.diag-toggle');
+        const dlBtn = wrap.querySelector('.diag-dl');
+        const cpBtn = wrap.querySelector('.diag-cp');
+
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', () => {
+            const showingCode = !codeBox.hidden;
+            codeBox.hidden = showingCode;
+            renderBox.hidden = !showingCode;
+            toggleBtn.textContent = showingCode ? 'Lihat Kode' : 'Lihat Diagram';
+            toggleBtn.classList.toggle('active', !showingCode);
+          });
+        }
+        if (dlBtn) {
+          dlBtn.addEventListener('click', () => {
+            const svgEl = renderBox.querySelector('svg');
+            if (svgEl) {
+              downloadSvgElement(svgEl, 'diagram-gxr-' + uid() + '.svg');
+              toast('Diagram SVG diunduh.', true);
+            }
+          });
+        }
+        if (cpBtn && codeEl) {
+          cpBtn.addEventListener('click', () => copyText(codeEl.textContent, cpBtn, 'Salin', 'Tersalin'));
+        }
+
+        renderDiagramBox(wrap);
+      });
+    }
+
+    function refreshAllMermaidThemes() {
+      mermaidThemeInitialized = null;
+      document.querySelectorAll('.diagram-wrap[data-kind="mermaid"]').forEach(wrap => {
+        const renderBox = wrap.querySelector('.diagram-render');
+        if (renderBox && !renderBox.hidden) renderDiagramBox(wrap);
+      });
+    }
+
+    // ------------------------------------------------------------
+    // 6. RENDER MARKDOWN, H1 TEBAL HASIL MATEMATIKA & SANITASI HTML
     // ------------------------------------------------------------
     const FENCE_BLOCK_RX = new RegExp(FENCE + '([a-zA-Z0-9_+-]*)[ \\t]*\\n?([\\s\\S]*?)' + FENCE, 'g');
     const FENCE_PROBE_RX = new RegExp(FENCE + '[\\s\\S]*?' + FENCE, 'g');
@@ -1776,10 +2011,31 @@
       let t = esc(String(src || '').replace(/\u0000/g, '').replace(/\r\n?/g, '\n'));
       t = t.replace(FENCE_BLOCK_RX, (_, lang, code) => {
         const safeLang = (lang || 'kode').replace(/[^a-zA-Z0-9_+-]/g, '').slice(0, 20) || 'kode';
+        const lowLang = safeLang.toLowerCase();
+        const cleanCode = code.replace(/\n$/, '');
+
+        if (lowLang === 'mermaid' || (lowLang === 'svg' && /&lt;svg[\s&]/i.test(cleanCode))) {
+          const label = lowLang === 'mermaid' ? 'Diagram · Mermaid' : 'Diagram · SVG';
+          return hold(
+            '<div class="diagram-wrap" data-kind="' + lowLang + '">' +
+              '<div class="diagram-head">' +
+                '<span>' + label + '</span>' +
+                '<div class="diagram-acts">' +
+                  '<button type="button" class="diag-btn diag-toggle">Lihat Kode</button>' +
+                  '<button type="button" class="diag-btn diag-dl" hidden>Unduh SVG</button>' +
+                  '<button type="button" class="diag-btn diag-cp">Salin</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="diagram-render"><span class="diagram-loading">Memuat diagram...</span></div>' +
+              '<div class="diagram-code" hidden><pre><code>' + cleanCode + '</code></pre></div>' +
+            '</div>'
+          );
+        }
+
         return hold(
           '<div class="code-wrap">' +
             '<div class="code-head"><span>' + safeLang + '</span><button type="button" class="code-cp">Salin</button></div>' +
-            '<pre><code>' + code.replace(/\n$/, '') + '</code></pre>' +
+            '<pre><code>' + cleanCode + '</code></pre>' +
           '</div>'
         );
       });
@@ -1815,7 +2071,7 @@
           (isSepRow(next) || (/^\s*\|.+\|\s*$/.test(ln) && /^\s*\|.+\|\s*$/.test(next)));
 
         let m;
-        if ((m = ln.trim().match(/^\u0000(\d+)\u0000$/)) && keep[m[1]].startsWith('<div class="code-wrap"')) {
+        if ((m = ln.trim().match(/^\u0000(\d+)\u0000$/)) && (keep[m[1]].startsWith('<div class="code-wrap"') || keep[m[1]].startsWith('<div class="diagram-wrap"'))) {
           flushPara(); flushList(); out += ln.trim();
         } else if (isTableStart) {
           flushPara(); flushList();
@@ -1838,7 +2094,6 @@
             out += '<h' + lvl + '>' + inline(body) + '</h' + lvl + '>';
           }
         } else if ((m = ln.trim().match(MATH_ANSWER_LINE_RX)) && (isMathContext || MATH_CONTEXT_RX.test(m[1]))) {
-          // Promosikan baris hasil matematika ("Jawaban: ...", "Hasil Akhir: ...") menjadi H1 tebal
           flushPara(); flushList();
           const cleanLine = ln.trim().replace(/\*\*/g, '');
           out += '<h1 class="math-h1"><strong>' + inline(cleanLine) + '</strong></h1>';
@@ -1907,7 +2162,9 @@
 
     const HTML_RE = /<(p|br|h[1-4]|ul|ol|li|b|strong|i|em|u|code|pre|blockquote|div|span|a|table|tr|td|th|hr)(\s[^>]*)?\/?>/i;
     function renderMessage(t, meta) {
-      const text = String(t || '');
+      let text = String(t || '');
+      // Bungkus <svg> mentah di luar code fence ke ```svg``` agar dirender sebagai diagram interaktif aman
+      text = text.replace(/<svg\b[\s\S]*?<\/svg>/gi, match => '\n' + FENCE + 'svg\n' + match + '\n' + FENCE + '\n');
       const probe = text.replace(FENCE_PROBE_RX, '').replace(/`[^`\n]*`/g, '');
       const isMath = !!(
         (meta && (meta.mathVerified > 0 || (Array.isArray(meta.topics) && meta.topics.includes('matematika')))) ||
@@ -1917,7 +2174,7 @@
     }
 
     // ------------------------------------------------------------
-    // 6. TAMPILAN CHAT, EMPTY STATE & ANIMASI MENGETIK
+    // 7. TAMPILAN CHAT, EMPTY STATE & ANIMASI MENGETIK
     // ------------------------------------------------------------
     function checkScroll() {
       const dist = chat.scrollHeight - chat.scrollTop - chat.clientHeight;
@@ -1970,6 +2227,10 @@
         '</div>';
 
       chatInner.appendChild(row);
+
+      if (!isErr) {
+        setupDiagramsIn(row);
+      }
 
       const copyBtn = row.querySelector('.copy-msg');
       if (copyBtn) {
@@ -2041,7 +2302,7 @@
     }
 
     // ------------------------------------------------------------
-    // 7. LAMPIRAN FILE TEKS & KODE
+    // 8. LAMPIRAN FILE TEKS & KODE
     // ------------------------------------------------------------
     const readTextFile = f => new Promise((res, rej) => {
       const r = new FileReader();
@@ -2089,7 +2350,7 @@
     }
 
     // ------------------------------------------------------------
-    // 8. KOMUNIKASI WORKER
+    // 9. KOMUNIKASI WORKER
     // ------------------------------------------------------------
     async function askAI(prompt, capToken) {
       stopped = false;
@@ -2299,6 +2560,7 @@
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.content = t === 'light' ? '#f6f6fb' : '#0b0c12';
       if (save) store.set(STORAGE_KEYS.theme, t);
+      refreshAllMermaidThemes();
     }
 
     function fit() {
@@ -2309,7 +2571,7 @@
     }
 
     // ------------------------------------------------------------
-    // 9. RIWAYAT OBROLAN & AKUN
+    // 10. RIWAYAT OBROLAN & AKUN
     // ------------------------------------------------------------
     function saveSession() {
       if (!convo.length) return;
@@ -2431,7 +2693,7 @@
     }
 
     // ------------------------------------------------------------
-    // 10. AUTENTIKASI LOKAL & RECAPTCHA
+    // 11. AUTENTIKASI LOKAL & RECAPTCHA
     // ------------------------------------------------------------
     async function hashPw(p, s) {
       try {
@@ -2546,7 +2808,7 @@
     }
 
     // ------------------------------------------------------------
-    // 11. STATUS ONLINE & EVENT LISTENERS
+    // 12. STATUS ONLINE & EVENT LISTENERS
     // ------------------------------------------------------------
     function updateOnlineStatus() {
       const on = navigator.onLine;
@@ -2655,7 +2917,7 @@
     }
 
     // ------------------------------------------------------------
-    // 12. INISIALISASI
+    // 13. INISIALISASI
     // ------------------------------------------------------------
     function init() {
       const s = store.get(STORAGE_KEYS.sess, []);
