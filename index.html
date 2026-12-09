@@ -200,7 +200,7 @@
     }
 
     /* ============================================================
-       3. LOGO HEKSAGON BERPUTAR & SPLASH SCREEN (LOGO SAJA)
+       3. LOGO HEKSAGON BERPUTAR & SPLASH SCREEN
        ============================================================ */
     .logo {
       position: relative;
@@ -517,7 +517,7 @@
     }
 
     /* ============================================================
-       6. BALON PESAN & ANIMASI AI MENGETIK WARNA-WARNI
+       6. BALON PESAN, TABEL RESPONSIF & ANIMASI MENGETIK
        ============================================================ */
     .msg {
       display: flex;
@@ -608,11 +608,14 @@
     .ai-text {
       width: 100%;
       min-width: 0;
-      overflow-wrap: anywhere;
-      word-break: break-word;
+      overflow-wrap: break-word;
       line-height: 1.7;
       font-size: 0.96rem;
       color: var(--text);
+    }
+    .ai-text p,
+    .ai-text li {
+      overflow-wrap: anywhere;
     }
     .ai-text.err {
       color: var(--red);
@@ -703,15 +706,54 @@
       border-radius: 0 8px 8px 0;
     }
     .ai-text hr { border: 0; border-top: 1px solid var(--bd2); }
-    .ai-text table {
-      border-collapse: collapse;
-      display: block;
+
+    /* TABEL RESPONSIF & RAPI */
+    .table-wrap {
       width: 100%;
       max-width: 100%;
       overflow-x: auto;
-      font-size: 0.84rem;
+      -webkit-overflow-scrolling: touch;
+      margin: 0.65em 0;
+      border-radius: 12px;
+      border: 1px solid var(--bd2);
+      background: var(--bg2);
     }
-    .ai-text th, .ai-text td { border: 1px solid var(--bd2); padding: 6px 10px; }
+    .ai-text table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 100%;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      display: table;
+    }
+    .ai-text th,
+    .ai-text td {
+      border-bottom: 1px solid var(--bd);
+      border-right: 1px solid var(--bd);
+      padding: 9px 12px;
+      text-align: left;
+      vertical-align: top;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+    .ai-text th:last-child,
+    .ai-text td:last-child {
+      border-right: 0;
+    }
+    .ai-text tbody tr:last-child td {
+      border-bottom: 0;
+    }
+    .ai-text thead th {
+      background: var(--bg3);
+      color: var(--text);
+      font-weight: 700;
+      border-bottom: 1px solid var(--bd2);
+      white-space: nowrap;
+    }
+    .ai-text tbody tr:nth-child(even) {
+      background: rgba(127, 132, 160, 0.045);
+    }
+
     .raw { white-space: pre-line; }
 
     .mf {
@@ -752,7 +794,6 @@
     .cp:active { transform: scale(0.94); }
     .cp.ok { background: var(--green); border-color: var(--green); color: #fff; }
 
-    /* Logo GXR warna-warni berputar + animasi AI mengetik (warna pas di dark & light) */
     .ai-loading-logo {
       --s: 36px;
       --b: 4px;
@@ -1298,7 +1339,7 @@
     <p>GXR Prime AI hadir dengan mode Provus 4 dan Provus 9, karya M Giska Ramadhan dan Rizki Dimas O.</p>
   </div>
 
-  <!-- ===== SPLASH SCREEN (HANYA LOGO BERPUTAR MASUK & MEMUDAR) ===== -->
+  <!-- ===== SPLASH SCREEN ===== -->
   <div class="splash" id="splash">
     <div class="splash-core">
       <span class="splash-ring"></span>
@@ -1312,7 +1353,7 @@
       <div class="logo"><div class="hex"></div><div class="hx"><span>GXR</span></div></div>
       <div class="ttl">
         <h1><b>GXR Prime AI</b><i class="dot" id="statusDot"></i></h1>
-        <p id="statusText">Provus V9 </p>
+        <p id="statusText">Provus V9</p>
       </div>
       <div class="acts">
         <button class="ib" id="nc" title="Obrolan baru" aria-label="Obrolan baru">
@@ -1466,9 +1507,10 @@
     'use strict';
 
     const $ = id => document.getElementById(id);
+    const FENCE = '`'.repeat(3);
 
     // ------------------------------------------------------------
-    // 1. SPLASH SCREEN (LOGO BERPUTAR MASUK & MEMUDAR)
+    // 1. SPLASH SCREEN
     // ------------------------------------------------------------
     const splash = $('splash');
     setTimeout(() => {
@@ -1477,7 +1519,7 @@
     }, 1150);
 
     // ------------------------------------------------------------
-    // 2. KONFIGURASI WORKER V9 & KONSTANTA
+    // 2. KONFIGURASI WORKER & KONSTANTA
     // ------------------------------------------------------------
     const WORKER = (() => {
       try {
@@ -1512,7 +1554,7 @@
     // ------------------------------------------------------------
     let user = null;
     let convo = [];
-    let mode = 'flash'; // 'flash' = Provus 4, 'pro' = Provus 9
+    let mode = 'flash';
     let chatId = null;
     let sessionKey = uid();
     let sessions = [];
@@ -1602,14 +1644,95 @@
     };
 
     // ------------------------------------------------------------
-    // 5. RENDER MARKDOWN & SANITASI HTML
+    // 5. RENDER MARKDOWN (DENGAN TABEL RAPI) & SANITASI HTML
     // ------------------------------------------------------------
+    const FENCE_BLOCK_RX = new RegExp(FENCE + '([a-zA-Z0-9_+-]*)[ \\t]*\\n?([\\s\\S]*?)' + FENCE, 'g');
+    const FENCE_PROBE_RX = new RegExp(FENCE + '[\\s\\S]*?' + FENCE, 'g');
+
+    function isSepRow(line) {
+      const s = String(line || '').trim();
+      if (!s.includes('|')) return false;
+      const cells = s.replace(/^\|/, '').replace(/\|$/, '').split('|');
+      return cells.length >= 2 && cells.every(c => /^\s*:?-{2,}:?\s*$/.test(c));
+    }
+
+    function parseAligns(sepLine) {
+      return String(sepLine || '')
+        .trim()
+        .replace(/^\|/, '')
+        .replace(/\|$/, '')
+        .split('|')
+        .map(c => {
+          const t = c.trim();
+          if (t.startsWith(':') && t.endsWith(':')) return 'center';
+          if (t.endsWith(':')) return 'right';
+          return 'left';
+        });
+    }
+
+    function parsePipeCells(line) {
+      return String(line || '')
+        .trim()
+        .replace(/^\|/, '')
+        .replace(/\|$/, '')
+        .split('|')
+        .map(c => c.trim());
+    }
+
+    function renderTableHtml(tableLines, inlineFn) {
+      let hasSep = false;
+      let aligns = [];
+      const dataRows = [];
+
+      for (let i = 0; i < tableLines.length; i++) {
+        if (i === 1 && isSepRow(tableLines[i])) {
+          hasSep = true;
+          aligns = parseAligns(tableLines[i]);
+          continue;
+        }
+        if (isSepRow(tableLines[i])) continue;
+        const cells = parsePipeCells(tableLines[i]);
+        if (cells.length >= 2) dataRows.push(cells);
+      }
+
+      if (dataRows.length < 2) {
+        return tableLines.map(l => '<p>' + inlineFn(l) + '</p>').join('');
+      }
+
+      const cols = Math.max(...dataRows.map(r => r.length));
+      const padRow = r => {
+        const out = r.slice();
+        while (out.length < cols) out.push('');
+        return out;
+      };
+
+      const head = padRow(dataRows[0]);
+      const body = dataRows.slice(1).map(padRow);
+
+      let html = '<div class="table-wrap"><table><thead><tr>';
+      head.forEach((cell, c) => {
+        const al = aligns[c] || 'left';
+        html += '<th style="text-align:' + al + '">' + inlineFn(cell) + '</th>';
+      });
+      html += '</tr></thead><tbody>';
+      body.forEach(row => {
+        html += '<tr>';
+        row.forEach((cell, c) => {
+          const al = aligns[c] || 'left';
+          html += '<td style="text-align:' + al + '">' + inlineFn(cell) + '</td>';
+        });
+        html += '</tr>';
+      });
+      html += '</tbody></table></div>';
+      return html;
+    }
+
     function md(src) {
       const keep = [];
       const hold = h => '\u0000' + (keep.push(h) - 1) + '\u0000';
 
       let t = esc(String(src || '').replace(/\u0000/g, '').replace(/\r\n?/g, '\n'));
-      t = t.replace(/```([a-zA-Z0-9_+-]*)[ \t]*\n?([\s\S]*?)```/g, (_, lang, code) => {
+      t = t.replace(FENCE_BLOCK_RX, (_, lang, code) => {
         const safeLang = (lang || 'kode').replace(/[^a-zA-Z0-9_+-]/g, '').slice(0, 20) || 'kode';
         return hold(
           '<div class="code-wrap">' +
@@ -1625,6 +1748,7 @@
         .replace(/(^|[^*\w])\*([^*\s][^*\n]*?)\*(?![*\w])/g, '$1<em>$2</em>')
         .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 
+      const lines = t.split('\n');
       let out = '';
       let list = '';
       let para = [];
@@ -1641,10 +1765,25 @@
         }
       };
 
-      for (const ln of t.split('\n')) {
+      for (let i = 0; i < lines.length; i++) {
+        const ln = lines[i];
+        const next = lines[i + 1] || '';
+        const isTableStart =
+          ln.trim().includes('|') &&
+          (isSepRow(next) || (/^\s*\|.+\|\s*$/.test(ln) && /^\s*\|.+\|\s*$/.test(next)));
+
         let m;
         if ((m = ln.trim().match(/^\u0000(\d+)\u0000$/)) && keep[m[1]].startsWith('<div class="code-wrap"')) {
           flushPara(); flushList(); out += ln.trim();
+        } else if (isTableStart) {
+          flushPara(); flushList();
+          const tLines = [];
+          while (i < lines.length && lines[i].trim().includes('|') && lines[i].trim() !== '') {
+            tLines.push(lines[i]);
+            i++;
+          }
+          i--;
+          out += renderTableHtml(tLines, inline);
         } else if ((m = ln.match(/^(#{1,4})\s+(.+)$/))) {
           flushPara(); flushList(); out += '<h' + m[1].length + '>' + inline(m[2]) + '</h' + m[1].length + '>';
         } else if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(ln)) {
@@ -1664,7 +1803,7 @@
       }
       flushPara(); flushList();
 
-      return out.replace(/\u0000(\d+)\u0000/g, (_, i) => keep[i]);
+      return out.replace(/\u0000(\d+)\u0000/g, (_, idx) => keep[idx]);
     }
 
     const ALLOWED_TAGS = new Set('P BR B STRONG I EM U S CODE PRE H1 H2 H3 H4 UL OL LI BLOCKQUOTE A HR SPAN DIV TABLE THEAD TBODY TR TH TD SMALL SUB SUP'.split(' '));
@@ -1697,18 +1836,29 @@
           }
         });
       })(doc.body);
+
+      // Bungkus setiap <table> dengan .table-wrap supaya responsif
+      doc.body.querySelectorAll('table').forEach(tbl => {
+        if (!tbl.parentElement || !tbl.parentElement.classList.contains('table-wrap')) {
+          const wrap = doc.createElement('div');
+          wrap.className = 'table-wrap';
+          tbl.parentNode.insertBefore(wrap, tbl);
+          wrap.appendChild(tbl);
+        }
+      });
+
       return doc.body.innerHTML;
     }
 
     const HTML_RE = /<(p|br|h[1-4]|ul|ol|li|b|strong|i|em|u|code|pre|blockquote|div|span|a|table|tr|td|th|hr)(\s[^>]*)?\/?>/i;
     function renderMessage(t) {
       const text = String(t || '');
-      const probe = text.replace(/```[\s\S]*?```/g, '').replace(/`[^`\n]*`/g, '');
+      const probe = text.replace(FENCE_PROBE_RX, '').replace(/`[^`\n]*`/g, '');
       return HTML_RE.test(probe) ? '<div class="raw">' + cleanHtml(text) + '</div>' : md(text);
     }
 
     // ------------------------------------------------------------
-    // 6. TAMPILAN CHAT, EMPTY STATE & ANIMASI AI MENGETIK
+    // 6. TAMPILAN CHAT, EMPTY STATE & ANIMASI MENGETIK
     // ------------------------------------------------------------
     function checkScroll() {
       const dist = chat.scrollHeight - chat.scrollTop - chat.clientHeight;
@@ -1879,7 +2029,7 @@
     }
 
     // ------------------------------------------------------------
-    // 8. KOMUNIKASI WORKER V9
+    // 8. KOMUNIKASI WORKER
     // ------------------------------------------------------------
     async function askAI(prompt, capToken) {
       stopped = false;
@@ -1952,7 +2102,7 @@
 
     function composeMsg(raw, attachedDocs) {
       if (!attachedDocs.length) return raw;
-      const blocks = attachedDocs.map(d => '[File: ' + d.fileName + ']\n```' + d.ext + '\n' + d.content + '\n```').join('\n\n');
+      const blocks = attachedDocs.map(d => '[File: ' + d.fileName + ']\n' + FENCE + d.ext + '\n' + d.content + '\n' + FENCE).join('\n\n');
       const combined = (raw ? raw + '\n\n' : 'Tolong analisis file berikut:\n\n') + blocks;
       return combined.length > MAX_CHARS ? combined.slice(0, MAX_CHARS) : combined;
     }
@@ -1960,20 +2110,28 @@
     function openChatCaptcha(promptToRetry) {
       pendingPrompt = promptToRetry;
       const wrap = $('chatCaptchaWrap');
-      if (window.grecaptcha && window.grecaptcha.render) {
-        if (chatWidgetId === null) {
-          chatWidgetId = grecaptcha.render(wrap, {
-            sitekey: SITEKEY,
-            callback: token => {
-              $('captchaModal').classList.remove('show');
-              const p = pendingPrompt;
-              pendingPrompt = null;
-              if (p) executeSend(p, token, true);
-            }
-          });
+      try {
+        if (window.grecaptcha && window.grecaptcha.render) {
+          if (chatWidgetId === null) {
+            chatWidgetId = grecaptcha.render(wrap, {
+              sitekey: SITEKEY,
+              callback: token => {
+                $('captchaModal').classList.remove('show');
+                const p = pendingPrompt;
+                pendingPrompt = null;
+                if (p) executeSend(p, token, true);
+              }
+            });
+          } else {
+            grecaptcha.reset(chatWidgetId);
+          }
         } else {
-          grecaptcha.reset(chatWidgetId);
+          toast('reCAPTCHA sedang dimuat, coba sebentar lagi.');
+          return;
         }
+      } catch (_) {
+        toast('Gagal memuat reCAPTCHA. Muat ulang halaman.');
+        return;
       }
       $('captchaModal').classList.add('show');
     }
@@ -2455,4 +2613,3 @@
   </script>
 </body>
 </html>
-```
