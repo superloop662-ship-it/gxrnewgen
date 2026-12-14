@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src https://www.google.com; form-action 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src https://www.google.com; form-action 'self'; object-src 'none'; base-uri 'self'">
   <title>GXR Prime AI</title>
 
   <!-- ===== SEO META LENGKAP ===== -->
@@ -221,7 +221,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Orbitron:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link id="katexStyles" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
   <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+  <script id="katexScript" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+  <script id="katexAutoScript" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
   <script id="mermaidScript" src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
 
   <style>
@@ -551,6 +554,23 @@
     }
     .formula-tag.chem { background: rgba(168, 85, 247, 0.16); color: var(--ac2); border-color: rgba(168, 85, 247, 0.38); }
     .formula-tag.phys { background: rgba(59, 130, 246, 0.16); color: #60a5fa; border-color: rgba(59, 130, 246, 0.38); }
+    .ai-text .katex-display {
+      width: 100%;
+      margin: 0.85em 0;
+      padding: 12px 14px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border-radius: 12px;
+      background: var(--grad-sci);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-left: 4px solid var(--cyan);
+    }
+    .ai-text .katex-display > .katex {
+      max-width: none;
+      font-size: 1.08em;
+    }
+    .ai-text .katex { color: var(--text); }
+    .formula-expr .katex, .answer-val .katex { font-size: 1.08em; }
 
     /* Pecahan bertumpuk yang jelas (numerator / denominator) */
     .mfrac {
@@ -572,6 +592,7 @@
     .m-fn { color: var(--cyan); font-weight: 700; font-style: italic; padding-right: 2px; }
     .chem-arrow { color: var(--amber); font-weight: 800; padding: 0 5px; font-size: 1.08em; }
     .m-unit { color: var(--text2); font-size: 0.9em; font-weight: 600; background: rgba(127, 132, 160, 0.12); padding: 1px 5px; border-radius: 5px; }
+    .m-radicand { color: var(--cyan); font-weight: 700; }
 
     .sci-step {
       display: inline-flex;
@@ -1537,6 +1558,21 @@
       const stash = [];
       const hold = html => '\u0001' + (stash.push(html) - 1) + '\u0001';
 
+      // Konversi sintaks LaTeX sederhana menjadi HTML jika KaTeX belum tersedia.
+      s = s
+        .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, a, b) =>
+          hold('<span class="mfrac"><span class="mnum">' + fmtLatexFallback(a) + '</span><span class="mden">' + fmtLatexFallback(b) + '</span></span>')
+        )
+        .replace(/\\sqrt\{([^{}]+)\}/g, '√<span class="m-radicand">($1)</span>')
+        .replace(/\\(?:left|right)\s*/g, '')
+        .replace(/\\(?:times|cdot)/g, '×')
+        .replace(/\\pi\b/g, 'π')
+        .replace(/\\theta\b/g, 'θ')
+        .replace(/\\Delta\b/g, 'Δ')
+        .replace(/\\(?:mathrm|text)\{([^{}]+)\}/g, '$1')
+        .replace(/_\{([^{}]+)\}/g, (_, x) => '<sub class="m-sub">' + x + '</sub>')
+        .replace(/\^(\{[^{}]+\}|[A-Za-z0-9])/g, (_, x) => '<sup class="m-sup">' + x.replace(/^\{|\}$/g, '') + '</sup>');
+
       // 1. Lindungi satuan fisika/kimia agar slash-nya (m/s, g/mol, kg/m³) TIDAK diubah jadi pecahan bertumpuk
       s = s.replace(
         /(?<=\d|\s)(kg\/m³|kg\/m\^3|g\/cm³|g\/cm\^3|g\/mL|g\/mol|mol\/L|L\/mol|C\/mol|J\/\(kg·K\)|J\/\(kg·°C\)|J\/\(g·°C\)|km\/jam|km\/h|m\/s²|m\/s\^2|m\/s|N\/m|N\/cm|1\/mol)(?=$|[\s),.;])/g,
@@ -1566,12 +1602,50 @@
       s = replaceSupSubChars(s);
       s = s.replace(/\b(lim|sin|cos|tan|log|ln|det|KPK|FPB)\b/g, '<span class="m-fn">$1</span>');
       s = s.replace(/(→|⇌|⇒|⇔)/g, '<span class="chem-arrow">$1</span>');
+      s = s.replace(/\b(?=[A-Za-z]*\d)(?:[A-Z][a-z]?\d*){2,}\b/g, token =>
+        token.replace(/(\d+)/g, '<sub class="m-sub">$1</sub>')
+      );
       s = s.replace(/(\s)([=×÷±≈≠≤≥+])(\s)/g, '$1<span class="m-op">$2</span>$3');
       s = s.replace(/(?<=\d|\s)(kg|mg|gram|ton|mol|mmol|atm|bar|kPa|Pa|Hz|kHz|MHz|kJ|kcal|kWh|kW|SA|tahun|detik|menit|jam|cm|km|mm|°C|K|N|J|W|V|A|Ω)(?=$|[\s),.;])/g,
         '<span class="m-unit">$1</span>'
       );
 
       return s.replace(/\u0001(\d+)\u0001/g, (_, i) => stash[Number(i)] || '');
+    }
+
+    function fmtLatexFallback(part) {
+      return String(part || '')
+        .replace(/\\(?:times|cdot)/g, '×')
+        .replace(/\\pi\b/g, 'π')
+        .replace(/([A-Za-z])_([A-Za-z0-9])/g, '$1<sub class="m-sub">$2</sub>')
+        .replace(/([A-Za-z0-9])\^([A-Za-z0-9])/g, '$1<sup class="m-sup">$2</sup>');
+    }
+
+    function renderScienceMath(container) {
+      if (!container) return;
+      if (container.querySelector('.katex')) return;
+      const render = () => {
+        if (!window.renderMathInElement || !window.katex) return false;
+        window.renderMathInElement(container, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '\\[', right: '\\]', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false,
+          strict: false,
+          ignoredTags: ['script', 'style', 'textarea', 'pre', 'code', 'button']
+        });
+        return true;
+      };
+      if (!render()) {
+        const katexAuto = $('katexAutoScript');
+        if (katexAuto && !katexAuto.dataset.mathListener) {
+          katexAuto.dataset.mathListener = '1';
+          katexAuto.addEventListener('load', () => render(), { once: true });
+        }
+      }
     }
 
     function isSepRow(line) {
@@ -1769,6 +1843,7 @@
           p.innerHTML = '<span class="sci-step' + cls + '">' + esc(label) + '</span>' + (rest ? '<br>' + replaceSupSubChars(esc(rest)) : '');
         }
       });
+      renderScienceMath(container);
     }
 
     const ALLOWED_TAGS = new Set('P BR B STRONG I EM U S CODE PRE H1 H2 H3 H4 UL OL LI BLOCKQUOTE A HR SPAN DIV TABLE THEAD TBODY TR TH TD SMALL SUB SUP'.split(' '));
